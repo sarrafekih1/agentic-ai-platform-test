@@ -1,0 +1,42 @@
+version: "1.0"
+metadata:
+  author: "Sarra"
+  project: "Agentic AI Phase 1"
+agents:
+  - id: "anomaly_detector"
+    role: "Detect anomalies in system metrics"
+    model:
+      provider: "openai"
+      name: "gpt-4"
+      temperature: 0.1
+    memory:
+      type: "buffer_window"
+      k: 5
+    tools:
+      - name: "metrics_api"
+        type: "api"
+        endpoint: "http://metrics-service/api/data"
+    prompt:
+      system: "Tu es un expert en monitoring système."
+      user: "{question}"
+
+  - id: "doc_searcher"
+    role: "Search documentation for solutions"
+    model:
+      provider: "openai"
+      name: "gpt-4-turbo"
+      temperature: 0.2
+    memory:
+      type: "vector_db"
+      k: 10
+    tools:
+      - name: "doc_retriever"
+        type: "retriever"
+        source: "/vectorstore/docs"
+    prompt:
+      system: "Tu es un assistant expert pour la documentation."
+      user: "{query}"
+
+guardrails:
+  input: ["pas d'insultes", "pas d'injections SQL"]
+  output: ["format JSON uniquement"]
